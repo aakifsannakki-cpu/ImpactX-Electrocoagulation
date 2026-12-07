@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impact X | Complete Electrocoagulation Treatment Plant Simulator</title>
+<style>
+:root{--navy:#102746;--blue:#1769aa;--teal:#16a6a0;--green:#159b69;--gold:#d89a2b;--ink:#20364c;--muted:#65798d;--line:#dce5ec;--bg:#eef4f8;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{background:linear-gradient(115deg,#102746,#155c8c);color:#fff;padding:19px clamp(15px,4vw,42px);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:900;letter-spacing:.8px}.logo b{color:#68e0b7}.tag{font-size:12px;color:#d8e9f5;margin-top:5px}.pill{font-size:11px;border:1px solid #8abbd1;border-radius:30px;padding:8px 12px}
+main{max-width:1450px;margin:22px auto;padding:0 15px 35px}.heading{display:flex;justify-content:space-between;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:16px}h1{font-size:clamp(23px,3vw,32px);color:var(--navy);margin:0}.heading p{margin:6px 0 0;color:var(--muted);line-height:1.45;font-size:14px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:15px}.panel{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #17324b08}.panel h2{font-size:16px;color:var(--navy);margin:0 0 13px}
+label{display:flex;justify-content:space-between;font-size:12px;font-weight:bold;margin:13px 0 6px;gap:8px}.value{color:var(--blue)}input[type=range]{width:100%;accent-color:var(--blue)}select{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
+.btnrow{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}button{border:0;border-radius:9px;padding:11px 13px;font-weight:bold;cursor:pointer;min-height:40px}.primary{background:var(--blue);color:#fff;flex:1}.secondary{background:#eaf1f6;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:11px;line-height:1.5;color:var(--muted);margin-top:10px}.work h2{margin-bottom:8px}.statusline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.state{padding:7px 10px;border-radius:20px;background:#e9f7f0;color:#08764a;font-weight:bold}
+.plantbox{margin-top:10px;background:linear-gradient(180deg,#f6fbff,#eaf3f7);border:1px solid #d9e7ef;border-radius:12px;padding:8px;overflow:hidden}
+svg{width:100%;height:auto;display:block}.unit{cursor:pointer}.unit rect,.unit path{transition:opacity .25s,stroke-width .25s}.unit.active rect,.unit.active path{stroke:#e39b24!important;stroke-width:4!important}.unit.done rect{stroke:#159b69!important}
+.pipe{fill:none;stroke:#8da7b8;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.pipe.flow{stroke:#1da5bd;stroke-dasharray:12 9;animation:flow 1s linear infinite}.pipe.sludge{stroke:#88715b}.tankwater{fill:#78cce3;opacity:.75}.bubble{animation:rise 2.8s infinite ease-in}.bubble:nth-child(2n){animation-delay:.8s}.bubble:nth-child(3n){animation-delay:1.5s}
+@keyframes flow{to{stroke-dashoffset:-42}}@keyframes rise{0%{transform:translateY(4px);opacity:.2}55%{opacity:1}100%{transform:translateY(-20px);opacity:0}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}.step{border:1px solid var(--line);border-radius:9px;padding:9px;background:#fbfdff;text-align:left;min-height:61px}.step strong{display:block;font-size:11px;color:var(--navy)}.step small{font-size:10px;color:var(--muted)}.step.active{border-color:#e3a23a;background:#fff8e9}.step.done{border-color:#7ac7a3;background:#effaf4}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}.metric{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}.metric small{display:block;font-size:10px;color:var(--muted)}.metric strong{display:block;color:var(--navy);font-size:18px;margin:5px 0 2px}.metric em{font-size:9px;color:var(--muted);font-style:normal}
+.bottom{display:grid;grid-template-columns:1.1fr .9fr;gap:15px;margin-top:15px}.bottom .panel{min-width:0}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:10px;text-transform:uppercase;color:var(--muted)}
+.log{max-height:220px;overflow:auto;font-size:12px;line-height:1.6;color:#526b80}.log div{padding:5px 0;border-bottom:1px dashed var(--line)}
+.alert{margin-top:12px;padding:11px;border-radius:9px;background:#fff5df;border:1px solid #f0d99f;color:#76561a;font-size:11px;line-height:1.55}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:10px;color:var(--muted);margin:9px 0 0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.bottom{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.steps{grid-template-columns:repeat(2,1fr)}.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">IMPACT <b>X</b> | WATER SYSTEMS LAB</div><div class="tag">Integrated industrial wastewater treatment • Process-flow demonstrator</div></div><div class="pill">DIGITAL PROOF OF CONCEPT · NOT A REAL PLANT CONTROLLER</div></header>
+<main>
+<div class="heading"><div><h1>Complete Electrocoagulation Treatment Train</h1><p>Follow wastewater through screening, equalisation, pH conditioning, electrocoagulation, flocculation, clarification, filtration and treated-water storage. Run each stage or play the full process.</p></div></div>
+<div class="layout">
+<aside class="panel">
+<h2>⚙ Process settings</h2>
+<label for="vol">Batch volume <span class="value" id="volV">20 L</span></label><input id="vol" type="range" min="5" max="100" value="20" step="5">
+<label for="volt">EC voltage <span class="value" id="voltV">12 V</span></label><input id="volt" type="range" min="5" max="30" value="12">
+<label for="amp">EC current <span class="value" id="ampV">2.0 A</span></label><input id="amp" type="range" min=".5" max="5" value="2" step=".1">
+<label for="mins">EC treatment time <span class="value" id="minsV">20 min</span></label><input id="mins" type="range" min="5" max="60" value="20">
+<label for="ph">Influent pH <span class="value" id="phV">8.0</span></label><input id="ph" type="range" min="3" max="11" value="8" step=".1">
+<label for="ntu">Influent turbidity <span class="value" id="ntuV">150 NTU</span></label><input id="ntu" type="range" min="20" max="500" value="150" step="5">
+<label for="col">Colour index <span class="value" id="colV">120</span></label><input id="col" type="range" min="20" max="300" value="120" step="5">
+<label for="electrode">Sacrificial electrode</label><select id="electrode"><option>Aluminium</option><option>Iron</option></select>
+<label for="filter">Polishing filter</label><select id="filter"><option>Sand + activated carbon (concept)</option><option>Sand filter only</option><option>Activated carbon only</option></select>
+<div class="btnrow"><button class="primary" id="play">▶ Run full process</button><button class="secondary" id="next">Next stage →</button></div>
+<div class="btnrow"><button class="secondary" id="reset">↺ Reset</button><button class="secondary" id="pause" disabled>Ⅱ Pause</button></div>
+<div class="note">Controls change the scenario. The model uses simplified illustrative assumptions; it is not calibrated to a particular textile effluent.</div>
+</aside>
+<section class="panel work">
+<div class="statusline"><h2 style="margin:0">Plant process-flow visualisation</h2><span class="state" id="state">● READY — stage 1 of 8</span></div>
+<div class="plantbox">
+<svg viewBox="0 0 1000 550" role="img" aria-label="Process flow diagram: screening, equalisation, pH adjustment, electrocoagulation, flocculation, clarifier, filtration, treated water storage, with sludge handling">
+<defs>
+ <linearGradient id="water" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#b9edf5"/><stop offset="1" stop-color="#2699c2"/></linearGradient>
+ <linearGradient id="clean" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#d5f5ec"/><stop offset="1" stop-color="#55bca0"/></linearGradient>
+ <linearGradient id="sludge" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#987b5c"/><stop offset="1" stop-color="#5d4a3a"/></linearGradient>
+</defs>
+<!-- pipe network -->
+<path id="p1" class="pipe" d="M125 130 H165"/><path id="p2" class="pipe" d="M265 130 H305"/><path id="p3" class="pipe" d="M405 130 H445"/><path id="p4" class="pipe" d="M565 130 H605"/><path id="p5" class="pipe" d="M705 130 H745"/><path id="p6" class="pipe" d="M845 130 H885"/>
+<path class="pipe" d="M775 190 V280 H820 V335" /><path class="pipe sludge" d="M655 190 V285 H570 V335"/>
+<!-- units row 1 -->
+<g class="unit active" id="u0" transform="translate(20 75)">
+ <rect width="105" height="115" rx="12" fill="#fff" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M16 22 H89 M20 22 L34 53 M36 22 L50 53 M52 22 L66 53 M68 22 L82 53" stroke="#657f91" stroke-width="4"/>
+ <path d="M18 62 H87 V94 H18Z" fill="url(#water)"/><path d="M25 68 L80 68 M25 78 L80 78" stroke="#fff" stroke-width="2"/>
+ <text x="52" y="107" text-anchor="middle" font-size="11" fill="#18304b" font-weight="bold">SCREEN</text>
+</g>
+<g class="unit" id="u1" transform="translate(165 75)">
+ <rect width="100" height="115" rx="12" fill="#fff" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M15 30 H85 V82 Q85 94 73 94 H27 Q15 94 15 82Z" fill="url(#water)" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M28 45 Q50 35 72 45 M50 17 V54 M42 45 L50 54 L58 45" stroke="#277e9b" stroke-width="3" fill="none"/>
+ <text x="50" y="108" text-anchor="middle" font-size="10" fill="#18304b" font-weight="bold">EQUALISE</text>
+</g>
+<g class="unit" id="u2" transform="translate(305 75)">
+ <rect width="100" height="115" rx="12" fill="#fff" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M15 45 H85 V84 Q85 95 73 95 H27 Q15 95 15 84Z" fill="url(#water)" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M50 13 V55 M40 48 L50 58 L60 48" stroke="#277e9b" stroke-width="3" fill="none"/>
+ <path d="M31 30 L25 23 M69 30 L75 23" stroke="#d89a2b" stroke-width="4"/>
+ <text x="50" y="108" text-anchor="middle" font-size="10" fill="#18304b" font-weight="bold">pH ADJUST</text>
+</g>
+<g class="unit" id="u3" transform="translate(445 75)">
+ <rect width="120" height="115" rx="12" fill="#fff" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M12 42 H108 V90 H12Z" fill="url(#water)" stroke="#6e91a6" stroke-width="1"/>
+ <rect x="35" y="22" width="12" height="62" fill="#a8b5bc" stroke="#5b6f7b"/><rect x="73" y="22" width="12" height="62" fill="#9daeb8" stroke="#5b6f7b"/>
+ <path d="M41 22 V10 H79 V22" fill="none" stroke="#d89a2b" stroke-width="3"/>
+ <g fill="#fff" stroke="#53a9c5"><circle class="bubble" cx="58" cy="68" r="4"/><circle class="bubble" cx="65" cy="78" r="3"/><circle class="bubble" cx="92" cy="65" r="4"/></g>
+ <text x="60" y="108" text-anchor="middle" font-size="10" fill="#18304b" font-weight="bold">ELECTROCOAG.</text>
+</g>
+<g class="unit" id="u4" transform="translate(605 75)">
+ <rect width="100" height="115" rx="12" fill="#fff" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M15 35 H85 V86 Q85 96 73 96 H27 Q15 96 15 86Z" fill="url(#water)" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M50 12 V52 M34 52 L50 68 L66 52" fill="none" stroke="#277e9b" stroke-width="3"/>
+ <g fill="#806b50"><circle cx="34" cy="69" r="5"/><circle cx="48" cy="77" r="7"/><circle cx="65" cy="67" r="5"/></g>
+ <text x="50" y="108" text-anchor="middle" font-size="10" fill="#18304b" font-weight="bold">FLOCCULATION</text>
+</g>
+<g class="unit" id="u5" transform="translate(745 75)">
+ <rect width="100" height="115" rx="12" fill="#fff" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M12 30 H88 V81 Q88 95 74 95 H26 Q12 95 12 81Z" fill="url(#water)" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M12 78 Q50 67 88 78 V91 H12Z" fill="url(#sludge)"/>
+ <path d="M22 35 L78 35" stroke="#fff" stroke-width="3"/>
+ <text x="50" y="108" text-anchor="middle" font-size="10" fill="#18304b" font-weight="bold">CLARIFIER</text>
+</g>
+<g class="unit" id="u6" transform="translate(885 75)">
+ <rect width="95" height="115" rx="12" fill="#fff" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M19 25 H76 L68 91 H27Z" fill="#c8d7dc" stroke="#6e8793" stroke-width="2"/>
+ <path d="M27 48 H70 L66 87 H31Z" fill="#9e896c"/><path d="M25 64 H69" stroke="#fff" stroke-width="3"/>
+ <text x="47" y="108" text-anchor="middle" font-size="10" fill="#18304b" font-weight="bold">FILTER</text>
+</g>
+<!-- treated tank -->
+<g class="unit" id="u7" transform="translate(885 335)">
+ <rect width="95" height="120" rx="12" fill="#fff" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M13 28 H82 V91 Q82 103 70 103 H25 Q13 103 13 91Z" fill="url(#clean)" stroke="#6e91a6" stroke-width="2"/>
+ <path d="M20 48 Q45 40 75 48" stroke="#fff" stroke-width="3" fill="none"/>
+ <text x="47" y="116" text-anchor="middle" font-size="10" fill="#18304b" font-weight="bold">TREATED WATER</text>
+</g>
+<!-- sludge handling -->
+<g transform="translate(445 335)">
+ <rect width="260" height="120" rx="12" fill="#fff" stroke="#b29a7e" stroke-width="2"/>
+ <path d="M35 28 H105 L95 80 H45Z" fill="url(#sludge)" stroke="#70583e" stroke-width="2"/>
+ <path d="M45 81 H95 L90 95 H50Z" fill="#9d886e"/>
+ <path d="M130 28 H225 V85 H130Z" fill="#e7edf0" stroke="#8c9ca5" stroke-width="2"/>
+ <path d="M140 40 H215 M140 50 H215 M140 60 H215" stroke="#9aabb4" stroke-width="2"/>
+ <text x="70" y="110" text-anchor="middle" font-size="10" fill="#18304b" font-weight="bold">SLUDGE COLLECTION</text>
+ <text x="177" y="110" text-anchor="middle" font-size="10" fill="#18304b" font-weight="bold">DEWATERING (OPTION)</text>
+</g>
+<!-- labels and flow arrows -->
+<g fill="#526e82" font-size="10"><text x="145" y="117">Pump</text><text x="280" y="117">Transfer</text><text x="420" y="117">Feed</text><text x="575" y="117">Transfer</text><text x="715" y="117">Overflow</text><text x="855" y="117">Polish</text><text x="712" y="304">Sludge bleed</text><text x="820" y="310">Clear effluent</text></g>
+<path d="M144 124 l9 6 -9 6 M284 124 l9 6 -9 6 M424 124 l9 6 -9 6 M584 124 l9 6 -9 6 M724 124 l9 6 -9 6 M864 124 l9 6 -9 6" fill="none" stroke="#8da7b8" stroke-width="2"/>
+<text x="25" y="30" font-size="13" font-weight="bold" fill="#294a63">INLET: RAW INDUSTRIAL EFFLUENT</text>
+<text x="445" y="500" font-size="12" font-weight="bold" fill="#725a40">SOLIDS LINE</text>
+<text x="885" y="490" font-size="11" fill="#247b68">REUSE / DISCHARGE AFTER TESTING</text>
+</svg>
+</div>
+<div class="legend"><span><i class="dot" style="background:#2699c2"></i>Raw / process water</span><span><i class="dot" style="background:#55bca0"></i>Polished water</span><span><i class="dot" style="background:#806b50"></i>Sludge / flocs</span><span><i class="dot" style="background:#e39b24"></i>Active stage</span></div>
+<div class="steps" id="steps">
+ <button class="step active" data-step="0"><strong>01 · Screening</strong><small>Remove coarse debris</small></button>
+ <button class="step" data-step="1"><strong>02 · Equalisation</strong><small>Blend flow and load</small></button>
+ <button class="step" data-step="2"><strong>03 · pH conditioning</strong><small>Adjust pH for trial</small></button>
+ <button class="step" data-step="3"><strong>04 · Electrocoagulation</strong><small>Electrodes generate coagulant</small></button>
+ <button class="step" data-step="4"><strong>05 · Flocculation</strong><small>Gentle mixing grows flocs</small></button>
+ <button class="step" data-step="5"><strong>06 · Clarification</strong><small>Settle / float solids</small></button>
+ <button class="step" data-step="6"><strong>07 · Filtration</strong><small>Polishing filter stage</small></button>
+ <button class="step" data-step="7"><strong>08 · Treated storage</strong><small>Hold for quality checks</small></button>
+</div>
+<div class="metrics">
+ <div class="metric"><small>Energy per batch</small><strong id="energy">0.080</strong><em>kWh · calculated EC only</em></div>
+ <div class="metric"><small>Specific energy</small><strong id="specific">4.00</strong><em>kWh/m³ · EC only</em></div>
+ <div class="metric"><small>Theoretical Al dose</small><strong id="dose">10.1</strong><em>mg/L · if Al electrode</em></div>
+ <div class="metric"><small>Illustrative final turbidity</small><strong id="finalT">—</strong><em>NTU · not measured</em></div>
+ <div class="metric"><small>Illustrative colour index</small><strong id="finalC">—</strong><em>units · not measured</em></div>
+</div>
+</section></div>
+<div class="bottom">
+<section class="panel"><h2>Stage-by-stage process record</h2>
+<table><thead><tr><th>Stage</th><th>Purpose</th><th>What to verify in real testing</th></tr></thead><tbody>
+<tr><td>Screening</td><td>Protect pumps and downstream units</td><td>Screen residue / flow</td></tr>
+<tr><td>Equalisation</td><td>Reduce variation in wastewater feed</td><td>pH, flow, colour and conductivity</td></tr>
+<tr><td>pH conditioning</td><td>Set a trial pH window</td><td>Calibrated pH before and after</td></tr>
+<tr><td>Electrocoagulation</td><td>Generate metal hydroxide coagulant in situ</td><td>Voltage, current, time, electrode mass loss</td></tr>
+<tr><td>Flocculation</td><td>Promote collisions and larger flocs</td><td>Mixing conditions and floc size</td></tr>
+<tr><td>Clarification</td><td>Separate floated / settled solids</td><td>Settling time, sludge volume, turbidity</td></tr>
+<tr><td>Filtration</td><td>Polish remaining particles / some organics</td><td>Filter pressure / media condition, effluent tests</td></tr>
+<tr><td>Storage</td><td>Hold treated water pending release decision</td><td>pH, turbidity, COD, colour, TDS and compliance</td></tr>
+</tbody></table>
+<div class="alert"><b>Critical for textile effluent:</b> Electrocoagulation can help remove dyes, colloids and suspended matter, but dissolved salts (TDS) generally remain in solution. If salt reduction is a project requirement, assess a separate desalination step such as membrane treatment, with concentrate management and cost analysis. This diagram does not claim EC removes TDS.</div>
+</section>
+<section class="panel"><h2>Live operating log</h2><div class="log" id="log" aria-live="polite"><div>Ready. Select “Run full process” or click a numbered stage.</div></div><div class="alert"><b>Model limitations:</b> This is a process-flow demonstration, not a validated process design. The illustrative turbidity/colour reduction uses a simple scenario curve and is not a prediction for real wastewater. No automatic pH dosing, COD, TDS, pathogen or regulatory-compliance result is simulated. Confirm performance through controlled bench experiments and accredited lab tests.</div></section>
+</div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), ids=['vol','volt','amp','mins','ph','ntu','col'];
+const labels={vol:['volV',v=>v+' L'],volt:['voltV',v=>v+' V'],amp:['ampV',v=>Number(v).toFixed(1)+' A'],mins:['minsV',v=>v+' min'],ph:['phV',v=>Number(v).toFixed(1)],ntu:['ntuV',v=>v+' NTU'],col:['colV',v=>v]};
+let current=0,timer=null,paused=false;
+const names=['Screening','Equalisation','pH conditioning','Electrocoagulation','Flocculation','Clarification','Filtration','Treated-water storage'];
+const descriptions=[
+'Coarse screen intercepts fibres, lint and larger debris before pumps and treatment units.',
+'Equalisation tank blends variable wastewater batches to moderate changes in flow and pollutant loading.',
+'pH conditioning stage represents acid/alkali addition. The target must be selected from bench tests; this demo does not calculate chemical dose.',
+'DC current passes through sacrificial electrodes. Metal ions and gas bubbles are generated; coagulant species can destabilise colloids and dyes.',
+'Gentle mixing encourages destabilised particles to collide and form larger flocs. Avoid excessive shear in a real system.',
+'Flocs separate by settling and/or flotation. Sludge is withdrawn to a separate collection line.',
+'Polishing filter captures residual particles. Activated carbon may adsorb some dissolved organics; performance depends on media and wastewater.',
+'Treated water is held for sampling. Release or reuse only after checking applicable quality standards and intended-use requirements.'
+];
+function inputs(){let x={};ids.forEach(k=>x[k]=Number($(k).value));return x}
+function log(s){let d=document.createElement('div');d.textContent='• '+s;$('log').prepend(d);while($('log').children.length>24)$('log').lastChild.remove()}
+function estimate(){
+ let x=inputs(),t=x.mins*60,volm3=x.vol/1000;
+ let e=x.volt*x.amp*t/3600000, spec=e/volm3;
+ let al=26.9815*x.amp*t/(3*96485.33212)*1000/x.vol;
+ // Heuristic visual-only estimate, deliberately not represented as measured or validated.
+ let charge=x.amp*x.mins/x.vol, phf=Math.max(.35,1-Math.abs(x.ph-7.2)*.11);
+ let ecT=Math.min(.78,.70*(1-Math.exp(-charge/9))*phf);
+ let filterFactor=$('filter').selectedIndex===0?.72:($('filter').selectedIndex===1?.88:.84);
+ let totalRemoval=1-(1-ecT)*filterFactor;
+ let colourRemoval=Math.min(.76,.62*(1-Math.exp(-charge/9))*phf);
+ let finalT=x.ntu*(1-totalRemoval),finalC=x.col*(1-colourRemoval);
+ $('energy').textContent=e.toFixed(3);$('specific').textContent=spec.toFixed(2);$('dose').textContent=($('electrode').value==='Aluminium'?al:al*2.07).toFixed(1);
+ $('finalT').textContent=finalT.toFixed(1);$('finalC').textContent=finalC.toFixed(1);
+ return {x,finalT,finalC,e,spec,al};
+}
+function render(){
+ document.querySelectorAll('.unit').forEach((u,i)=>{u.classList.toggle('active',i===current);u.classList.toggle('done',i<current)});
+ document.querySelectorAll('.step').forEach((b,i)=>{b.classList.toggle('active',i===current);b.classList.toggle('done',i<current)});
+ $('state').textContent='● '+names[current].toUpperCase()+' — STAGE '+(current+1)+' OF 8';
+ const pipes=['p1','p2','p3','p4','p5','p6'];
+ pipes.forEach((p,i)=>$(p).classList.toggle('flow',i<current));
+}
+function showStage(i){
+ current=Math.max(0,Math.min(7,i));render();
+ log('Stage '+(current+1)+': '+names[current]+'. '+descriptions[current]);
+ if(current===3){let r=estimate();log('EC scenario: '+r.x.volt+' V, '+r.x.amp.toFixed(1)+' A for '+r.x.mins+' min; energy '+r.e.toFixed(3)+' kWh/batch.');}
+ if(current===7){let r=estimate();log('Scenario complete. Illustrative final turbidity '+r.finalT.toFixed(1)+' NTU and colour index '+r.finalC.toFixed(1)+'; not measured results.');}
+}
+function stop(){if(timer){clearInterval(timer);timer=null}paused=false;$('pause').disabled=true;$('pause').textContent='Ⅱ Pause';$('play').disabled=false}
+function run(){stop();current=0;showStage(0);$('play').disabled=true;$('pause').disabled=false;timer=setInterval(()=>{if(current<7)showStage(current+1);else{stop();log('Full process sequence finished. Review the model limitations and validate with real tests.')}},1900)}
+ids.forEach(k=>$(k).addEventListener('input',()=>{let [id,fn]=labels[k];$(id).textContent=fn($(k).value);estimate()}));
+$('electrode').addEventListener('change',estimate);$('filter').addEventListener('change',estimate);
+$('play').addEventListener('click',run);
+$('next').addEventListener('click',()=>{stop();showStage(current===7?0:current+1)});
+$('reset').addEventListener('click',()=>{stop();let d={vol:20,volt:12,amp:2,mins:20,ph:8,ntu:150,col:120};ids.forEach(k=>$(k).value=d[k]);ids.forEach(k=>{let [id,fn]=labels[k];$(id).textContent=fn($(k).value)});$('electrode').selectedIndex=0;$('filter').selectedIndex=0;current=0;estimate();render();$('log').innerHTML='';log('Reset complete. Ready to run the treatment sequence.')});
+$('pause').addEventListener('click',()=>{if(!timer)return;if(!paused){clearInterval(timer);timer=null;paused=true;$('pause').textContent='▶ Resume';log('Simulation paused.')}else{paused=false;$('pause').textContent='Ⅱ Pause';timer=setInterval(()=>{if(current<7)showStage(current+1);else{stop();log('Full process sequence finished.')}},1900);log('Simulation resumed.')}});
+document.querySelectorAll('.step').forEach(b=>b.addEventListener('click',()=>{stop();showStage(Number(b.dataset.step))}));
+estimate();render();
+})();
+</script>
+</body></html>
